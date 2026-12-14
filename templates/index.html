@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d1b">
+  <title>Fine-Grained Emotion Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Emotion detection dashboard">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>EMOTION<span class="brand-light">LAB</span></span>
+      </a>
+      <span class="model-badge"><span class="status-dot"></span> DistilRoBERTa · 7 emotions</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> TRANSFORMER-BASED NLP</div>
+      <h1 id="page-title">Fine-Grained Emotion<br><span>Detection</span></h1>
+      <p class="intro-copy">Explore the emotional signals in a piece of text with a pretrained language model.</p>
+    </section>
+
+    <section class="analyzer-layout" aria-label="Emotion analyzer">
+      <div class="panel input-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step-label">01 / INPUT</span>
+            <h2>Enter your text</h2>
+          </div>
+          <span class="input-icon" aria-hidden="true">✳</span>
+        </div>
+        <label class="sr-only" for="emotion-input">Text to analyze</label>
+        <textarea id="emotion-input" maxlength="1000" placeholder="Write or paste a sentence you'd like to analyze…" spellcheck="true"></textarea>
+        <div class="input-meta">
+          <span id="word-count">0 words</span>
+          <span id="char-count">0 / 1000 characters</span>
+        </div>
+        <div class="examples">
+          <div class="examples-heading"><span>TRY AN EXAMPLE</span><span class="examples-hint">Click to fill</span></div>
+          <div class="example-list" id="example-list">
+            <button type="button" class="example-chip" data-text="I am so happy because I achieved my goal today!"><span class="chip-dot joy"></span>Joy</button>
+            <button type="button" class="example-chip" data-text="I feel lonely and miss the people I love."><span class="chip-dot sadness"></span>Sadness</button>
+            <button type="button" class="example-chip" data-text="I am extremely frustrated with the way this was handled."><span class="chip-dot anger"></span>Anger</button>
+            <button type="button" class="example-chip" data-text="I am nervous about what might happen tomorrow."><span class="chip-dot fear"></span>Fear</button>
+            <button type="button" class="example-chip" data-text="I cannot believe this wonderful news!"><span class="chip-dot surprise"></span>Surprise</button>
+            <button type="button" class="example-chip" data-text="The terrible smell made me feel sick."><span class="chip-dot disgust"></span>Disgust</button>
+            <button type="button" class="example-chip" data-text="The meeting is scheduled for ten o’clock tomorrow."><span class="chip-dot neutral"></span>Neutral</button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="button button-primary" id="analyze-button">
+            <span class="button-label">Analyze emotion</span><span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="button button-quiet" id="clear-button">Clear</button>
+        </div>
+        <div id="error-message" class="message error-message" role="alert" hidden></div>
+        <div id="loading-message" class="loading-message" role="status" hidden><span class="spinner"></span> Reading emotional patterns…</div>
+      </div>
+
+      <aside class="panel model-panel">
+        <span class="step-label">THE MODEL</span>
+        <h2>Seven dimensions<br>of expression</h2>
+        <p>Each sentence is scored across seven emotion categories. Results reflect patterns the model learned from text—not a definitive reading of anyone’s feelings.</p>
+        <div class="model-divider"></div>
+        <div class="model-info">
+          <div class="info-row"><span>Architecture</span><strong>DistilRoBERTa</strong></div>
+          <div class="info-row"><span>Task</span><strong>Text classification</strong></div>
+          <div class="info-row"><span>Maximum input</span><strong>1,000 characters</strong></div>
+        </div>
+        <div class="privacy-note"><span class="privacy-icon" aria-hidden="true">◇</span><span>Your text is analyzed in memory and is not saved by this app.</span></div>
+      </aside>
+    </section>
+
+    <section id="results-section" class="results-section" aria-live="polite" hidden>
+      <div class="results-title">
+        <div><span class="step-label">02 / ANALYSIS</span><h2>Emotion breakdown</h2></div>
+        <span class="result-caption">Model estimate · not a certainty</span>
+      </div>
+      <div class="result-grid">
+        <article class="panel dominant-card">
+          <div class="result-card-heading"><span class="step-label">DOMINANT EMOTION</span><span class="result-spark" aria-hidden="true">✳</span></div>
+          <div class="dominant-content">
+            <span class="dominant-symbol" id="dominant-symbol" aria-hidden="true"></span>
+            <div><h3 id="dominant-emotion">—</h3><span id="dominant-tone">—</span></div>
+          </div>
+          <div class="confidence-row"><span>Confidence score</span><strong id="confidence-score">—</strong></div>
+          <div class="confidence-track"><span id="confidence-fill"></span></div>
+          <p id="prediction-note" class="prediction-note"></p>
+        </article>
+        <article class="panel top-three-card">
+          <div class="result-card-heading"><span class="step-label">TOP 3 SIGNALS</span><span class="soft-label">Ranked</span></div>
+          <div id="top-three" class="top-three-list"></div>
+        </article>
+        <article class="panel chart-card">
+          <div class="result-card-heading"><div><span class="step-label">ALL CATEGORIES</span><h3>Emotion distribution</h3></div><span class="chart-unit">%</span></div>
+          <div class="chart-wrap"><canvas id="emotion-chart" role="img" aria-label="Horizontal bar chart of model emotion scores"></canvas></div>
+        </article>
+        <article class="panel detail-card">
+          <div class="result-card-heading"><div><span class="step-label">DETAILED SCORES</span><h3>Every emotion</h3></div><span class="detail-count">7 labels</span></div>
+          <div class="score-table-wrap">
+            <table><thead><tr><th scope="col">Emotion</th><th scope="col">Score</th><th scope="col">Distribution</th></tr></thead><tbody id="score-table"></tbody></table>
+          </div>
+          <div class="stats-strip"><span>TEXT STATISTICS</span><strong id="result-word-count">0 words</strong><strong id="result-char-count">0 characters</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <details class="batch-section">
+      <summary><span><span class="batch-summary-icon" aria-hidden="true">＋</span> Analyze multiple texts</span><span class="batch-summary-note">Optional · up to 2,000 texts</span></summary>
+      <div class="batch-content">
+        <p>Enter one sentence per line, or upload a CSV with a <code>text</code> column. Results are analyzed with the same model.</p>
+        <label class="sr-only" for="batch-input">Multiple sentences</label>
+        <textarea id="batch-input" class="batch-input" placeholder="I am excited about the trip!&#10;The delay is frustrating.&#10;The event starts at six." rows="5"></textarea>
+        <div class="batch-controls">
+          <label class="file-picker" for="csv-file"><span aria-hidden="true">↑</span> Choose CSV</label>
+          <input id="csv-file" type="file" accept=".csv,text/csv">
+          <span id="csv-file-name" class="file-name">No file selected</span>
+          <button type="button" class="button button-primary batch-button" id="batch-analyze-button">Analyze batch <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="batch-error" class="message error-message" role="alert" hidden></div>
+        <div id="batch-loading" class="loading-message" role="status" hidden><span class="spinner"></span> Analyzing your texts…</div>
+        <div id="batch-results" class="batch-results" hidden>
+          <div class="batch-result-heading"><div><span class="step-label">BATCH RESULTS</span><h3 id="batch-summary">—</h3></div><button type="button" class="button button-download" id="download-csv">Download CSV ↓</button></div>
+          <div class="batch-chart-wrap"><canvas id="batch-chart" role="img" aria-label="Predicted emotion counts across the batch"></canvas></div>
+          <div class="batch-table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Text</th><th scope="col">Dominant emotion</th><th scope="col">Confidence</th></tr></thead><tbody id="batch-table"></tbody></table></div>
+          <p id="batch-stats" class="batch-stats"></p>
+        </div>
+      </div>
+    </details>
+
+    <footer class="page-footer"><span>FINE-GRAINED EMOTION DETECTION · TRANSFORMER-BASED NLP</span><span>Confidence is a model probability, not a measure of accuracy or a person’s true emotional state.</span></footer>
+  </main>
+</body>
+</html>
